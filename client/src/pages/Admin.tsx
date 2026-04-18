@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'wouter';
+import { uploadToR2 } from '@/lib/r2-upload';
 import {
   Plus, Edit2, Trash2, Upload, X, Save, ArrowLeft,
   Eye, EyeOff, Camera, LogIn, LogOut, Image as ImageIcon,
@@ -313,23 +314,35 @@ function JobForm({
     }
   };
 
-  const handlePhotosUpload = async (files: FileList | File[]) => {
-    const imageFiles = Array.from(files).filter((f) => f.type.startsWith('image/'));
-    if (imageFiles.length === 0) return;
-    setUploading(true);
-    try {
-      const newPhotos: Photo[] = await Promise.all(
-        imageFiles.map(async (file) => ({
+const handlePhotosUpload = async (files: FileList | File[]) => {
+  const imageFiles = Array.from(files).filter((f) => f.type.startsWith('image/'));
+  if (imageFiles.length === 0) return;
+  setUploading(true);
+  try {
+    const newPhotos: Photo[] = await Promise.all(
+      imageFiles.map(async (file) => {
+        // ลองอัพโหลดไปยัง R2 ก่อน
+        const r2Url = await uploadToR2(file);
+        if (r2Url) {
+          return {
+            id: generateId(),
+            url: r2Url,
+            caption: file.name.replace(/\.[^.]+$/, ''),
+          };
+        }
+        // Fallback: ใช้ localStorage
+        return {
           id: generateId(),
           url: await fileToDataUrl(file),
           caption: file.name.replace(/\.[^.]+$/, ''),
-        }))
-      );
-      setJob((prev) => ({ ...prev, photos: [...prev.photos, ...newPhotos] }));
-    } finally {
-      setUploading(false);
-    }
-  };
+        };
+      })
+    );
+    setJob((prev) => ({ ...prev, photos: [...prev.photos, ...newPhotos] }));
+  } finally {
+    setUploading(false);
+  }
+};
 
   const handleDrop = useCallback(async (e: React.DragEvent) => {
     e.preventDefault();
