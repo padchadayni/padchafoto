@@ -1,0 +1,38 @@
+name = "padchafoto"
+type = "javascript"
+account_id = "YOUR_ACCOUNT_ID"
+workers_dev = true
+route = ""
+zone_id = ""
+
+# Cloudflare Pages configuration
+[env.production]
+name = "padchafoto-pages"
+routes = [
+  { pattern = "padchafoto.pages.dev", zone_id = "" }
+]
+
+# R2 Bucket binding
+[[r2_buckets]]
+binding = "PADCHAFOTO_BUCKET"
+bucket_name = "padchafoto"
+preview_bucket_name = "padchafoto-preview"
+
+# Environment variables
+[env.production.vars]
+ENVIRONMENT = "production"
+R2_BUCKET_NAME = "padchafoto"
+
+[env.development.vars]
+ENVIRONMENT = "development"
+R2_BUCKET_NAME = "padchafoto-preview"
+
+# Build configuration
+[build]
+command = "pnpm build"
+cwd = "."
+watch_paths = ["client/src/**/*.tsx", "client/src/**/*.ts"]
+
+# Build output
+[build.upload]
+format = "service-worker"
