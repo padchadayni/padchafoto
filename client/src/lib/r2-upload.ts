@@ -5,7 +5,7 @@
  * ใช้ใน Admin Panel
  */
 
-const WORKER_URL = 'https://padchafoto-upload.YOUR_ACCOUNT.workers.dev';
+const WORKER_URL = 'https://padchafoto-r2-upload.padchadayni.workers.dev';
 
 export interface UploadResult {
   success: boolean;
